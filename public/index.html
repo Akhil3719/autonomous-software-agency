@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Autonomous Software Agency • Swarm Command Center</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    @keyframes pulse-glow {
+      0%, 100% { box-shadow: 0 0 15px rgba(99, 102, 241, 0.4); }
+      50% { box-shadow: 0 0 25px rgba(99, 102, 241, 0.8); }
+    }
+    .glow-active {
+      animation: pulse-glow 2s infinite ease-in-out;
+    }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #0b0f19; }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 4px; }
+  </style>
+</head>
+<body class="bg-[#070b14] text-slate-100 min-h-screen flex flex-col font-sans selection:bg-indigo-500 selection:text-white">
+
+  <!-- Top Navigation & Global Telemetry -->
+  <header class="border-b border-slate-800/80 bg-[#0d1322]/90 backdrop-blur-md sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-6 h-18 flex items-center justify-between py-3">
+      <div class="flex items-center space-x-4">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-indigo-600 via-purple-600 to-pink-500 flex items-center justify-center shadow-lg shadow-indigo-600/30">
+          <i class="fa-solid fa-microchip text-xl text-white"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-extrabold text-xl tracking-tight bg-gradient-to-r from-white via-slate-100 to-indigo-300 bg-clip-text text-transparent">
+              Autonomous Software Agency
+            </h1>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 font-bold uppercase tracking-wider">Swarm Engine v2.0</span>
+          </div>
+          <p class="text-xs text-slate-400 font-mono">Parallel Worktrees • Multi-Agent Orchestration • 100% Autonomous</p>
+        </div>
+      </div>
+
+      <!-- Telemetry Counters -->
+      <div class="flex items-center space-x-6">
+        <div class="text-right">
+          <span class="block text-[10px] uppercase font-mono text-slate-400">Value Generated</span>
+          <span id="value-created-metric" class="text-lg font-black text-emerald-400 font-mono">$0</span>
+        </div>
+        <div class="text-right border-l border-slate-800 pl-6">
+          <span class="block text-[10px] uppercase font-mono text-slate-400">Dev Hours Saved</span>
+          <span id="hours-saved-metric" class="text-lg font-black text-indigo-400 font-mono">0 hrs</span>
+        </div>
+        <div class="border-l border-slate-800 pl-6">
+          <span id="swarm-status-badge" class="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+            <span class="w-2 h-2 mr-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            SWARM READY
+          </span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Body Grid -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-6 py-6 space-y-6">
+
+    <!-- Client Brief / Prompt Input Section -->
+    <section class="bg-gradient-to-b from-[#0f172a] to-[#0b1120] border border-slate-800/80 rounded-2xl p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-bold text-white flex items-center gap-2">
+            <i class="fa-solid fa-terminal text-indigo-400"></i> Dispatch Client Brief to Agent Swarm
+          </h2>
+          <p class="text-xs text-slate-400 mt-0.5">Enter any software requirement. The PM, Frontend, Backend, QA, and Tech Lead will construct and ship it.</p>
+        </div>
+        <div class="flex items-center gap-2 text-xs">
+          <span class="text-slate-400 font-mono">Quick Presets:</span>
+          <button onclick="setPrompt('AI Habit Tracker with Stripe Billing & Auth')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-mono text-[11px] transition">Habit Tracker</button>
+          <button onclick="setPrompt('Real-Time Crypto Arbitrage Scanner & Alert Hub')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-mono text-[11px] transition">Crypto Scanner</button>
+          <button onclick="setPrompt('Freelance Agency Invoicing & CRM Studio')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-mono text-[11px] transition">CRM Studio</button>
+        </div>
+      </div>
+
+      <div class="flex gap-3">
+        <input type="text" id="prompt-input" placeholder="e.g. Build an AI-driven habit tracker with analytics, user authentication, and exportable reports..." 
+          class="flex-1 bg-slate-950 border border-slate-700/80 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-indigo-500 text-slate-100 placeholder-slate-500 shadow-inner font-sans">
+        <button id="dispatch-btn" onclick="dispatchBrief()" class="px-6 py-3 rounded-xl text-sm font-bold bg-gradient-to-r from-indigo-600 via-indigo-500 to-purple-600 hover:opacity-95 text-white shadow-lg shadow-indigo-600/30 transition flex items-center gap-2">
+          <i class="fa-solid fa-rocket"></i> Launch Swarm
+        </button>
+      </div>
+    </section>
+
+    <!-- Subagent Swarm Grid -->
+    <section>
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-xs uppercase font-mono tracking-wider text-slate-400 font-semibold flex items-center gap-2">
+          <i class="fa-solid fa-users-gear text-indigo-400"></i> Active Swarm Specialists
+        </h3>
+        <span id="active-phase-label" class="text-xs font-mono text-indigo-400 font-semibold">Phase: STANDBY</span>
+      </div>
+
+      <div id="agents-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Rendered dynamically via JS -->
+      </div>
+    </section>
+
+    <!-- Bottom Split: Live Terminal Logs & Project Metrics -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      
+      <!-- Terminal Feed (2 cols) -->
+      <div class="lg:col-span-2 bg-[#0a0e17] border border-slate-800 rounded-2xl flex flex-col overflow-hidden shadow-2xl h-[360px]">
+        <div class="bg-slate-900/90 px-4 py-2.5 border-b border-slate-800 flex items-center justify-between">
+          <div class="flex items-center space-x-2">
+            <span class="w-3 h-3 rounded-full bg-rose-500/80 inline-block"></span>
+            <span class="w-3 h-3 rounded-full bg-amber-500/80 inline-block"></span>
+            <span class="w-3 h-3 rounded-full bg-emerald-500/80 inline-block"></span>
+            <span class="ml-2 font-mono text-xs text-slate-400 font-bold">Swarm Neural Stream</span>
+          </div>
+          <button onclick="clearLogs()" class="text-slate-500 hover:text-slate-300 text-xs font-mono">Clear</button>
+        </div>
+        <div id="terminal-logs" class="flex-1 p-4 font-mono text-xs space-y-1.5 overflow-y-auto text-slate-300">
+          <div class="text-slate-500">// Autonomous Software Agency runtime ready. Awaiting prompt...</div>
+        </div>
+      </div>
+
+      <!-- Release Output & Metrics (1 col) -->
+      <div class="bg-gradient-to-b from-[#0f172a] to-[#0b1120] border border-slate-800 rounded-2xl p-6 shadow-2xl flex flex-col justify-between space-y-4">
+        <div>
+          <div class="border-b border-slate-800 pb-3">
+            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-box-open text-emerald-400"></i> Release Package
+            </h3>
+            <p id="target-project-name" class="text-xs text-slate-400 mt-1 font-mono">No active project</p>
+          </div>
+
+          <div class="mt-4 space-y-3 font-mono text-xs">
+            <div class="flex justify-between py-1.5 border-b border-slate-800/60">
+              <span class="text-slate-400">Total Files</span>
+              <span id="metric-files" class="font-bold text-white">0</span>
+            </div>
+            <div class="flex justify-between py-1.5 border-b border-slate-800/60">
+              <span class="text-slate-400">Lines of Code</span>
+              <span id="metric-loc" class="font-bold text-indigo-400">0</span>
+            </div>
+            <div class="flex justify-between py-1.5 border-b border-slate-800/60">
+              <span class="text-slate-400">QA Pass Rate</span>
+              <span id="metric-qa" class="font-bold text-emerald-400">--</span>
+            </div>
+            <div class="flex justify-between py-1.5 border-b border-slate-800/60">
+              <span class="text-slate-400">Output Folder</span>
+              <span id="metric-output" class="font-bold text-slate-300 truncate max-w-[150px]">--</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="release-actions" class="hidden space-y-2">
+          <button onclick="alert('Files are located in the output folder on your desktop!')" class="w-full py-2.5 px-4 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-600/20 transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-folder-tree"></i> View Build Output
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="border-t border-slate-800/80 py-4 text-center text-xs text-slate-500 font-mono">
+    Autonomous Software Agency Engine • Built for Antigravity Swarm Architecture
+  </footer>
+
+  <script>
+    let ws;
+    const terminal = document.getElementById('terminal-logs');
+
+    function connectWS() {
+      const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+      ws = new WebSocket(\`\${protocol}//\${window.location.host}\`);
+
+      ws.onmessage = (event) => {
+        const msg = JSON.parse(event.data);
+        if (msg.type === 'INIT_STATE' || msg.type === 'STATE_UPDATE') {
+          updateUI(msg.state);
+        }
+      };
+
+      ws.onclose = () => setTimeout(connectWS, 2000);
+    }
+
+    function setPrompt(val) {
+      document.getElementById('prompt-input').value = val;
+    }
+
+    async function dispatchBrief() {
+      const prompt = document.getElementById('prompt-input').value.trim();
+      if (!prompt) return;
+
+      document.getElementById('dispatch-btn').disabled = true;
+      document.getElementById('dispatch-btn').innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Dispatching...';
+
+      try {
+        await fetch('/api/build', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ prompt })
+        });
+      } catch (e) {
+        alert('Failed to launch swarm: ' + e.message);
+      } finally {
+        setTimeout(() => {
+          document.getElementById('dispatch-btn').disabled = false;
+          document.getElementById('dispatch-btn').innerHTML = '<i class="fa-solid fa-rocket"></i> Launch Swarm';
+        }, 1500);
+      }
+    }
+
+    function updateUI(state) {
+      // 1. Update status badge
+      const badge = document.getElementById('swarm-status-badge');
+      const phaseLabel = document.getElementById('active-phase-label');
+      phaseLabel.innerText = 'Phase: ' + state.phase.toUpperCase();
+
+      if (state.phase === 'completed') {
+        badge.className = 'inline-flex items-center px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30';
+        badge.innerHTML = '<span class="w-2 h-2 mr-2 rounded-full bg-emerald-400"></span> SHIPPED';
+        document.getElementById('release-actions').classList.remove('hidden');
+      } else if (state.phase === 'idle') {
+        badge.className = 'inline-flex items-center px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700';
+        badge.innerHTML = '<span class="w-2 h-2 mr-2 rounded-full bg-slate-400"></span> STANDBY';
+      } else {
+        badge.className = 'inline-flex items-center px-3 py-1.5 rounded-full text-xs font-semibold bg-indigo-500/10 text-indigo-400 border border-indigo-500/30';
+        badge.innerHTML = '<span class="w-2 h-2 mr-2 rounded-full bg-indigo-400 animate-pulse"></span> ' + state.phase.toUpperCase();
+      }
+
+      // 2. Metrics
+      document.getElementById('value-created-metric').innerText = '$' + (state.metrics.estimatedValueDollars || 0).toLocaleString();
+      document.getElementById('hours-saved-metric').innerText = (state.metrics.estimatedDevHoursSaved || 0) + ' hrs';
+      document.getElementById('target-project-name').innerText = state.projectName || 'Active Build';
+      document.getElementById('metric-files').innerText = state.metrics.totalFiles || 0;
+      document.getElementById('metric-loc').innerText = state.metrics.linesOfCode || 0;
+      if (state.metrics.testsTotal > 0) {
+        document.getElementById('metric-qa').innerText = Math.round((state.metrics.testsPassed / state.metrics.testsTotal) * 100) + '% (Passed)';
+      }
+      if (state.spec) {
+        document.getElementById('metric-output').innerText = 'output/' + state.projectName.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      }
+
+      // 3. Render Agent Cards
+      const grid = document.getElementById('agents-grid');
+      grid.innerHTML = Object.values(state.agents).map(agent => {
+        const isCoding = agent.status === 'coding' || agent.status === 'planning' || agent.status === 'testing' || agent.status === 'merging';
+        const cardGlow = isCoding ? 'border-indigo-500/80 shadow-lg shadow-indigo-500/20' : 'border-slate-800';
+        return \`
+          <div class="bg-[#0f172a]/70 border \${cardGlow} rounded-2xl p-4 transition-all duration-300 flex flex-col justify-between">
+            <div class="flex items-start justify-between">
+              <div class="flex items-center space-x-3">
+                <img src="\${agent.avatar}" class="w-10 h-10 rounded-xl object-cover border border-slate-700 shadow-md">
+                <div>
+                  <h4 class="text-sm font-bold text-white">\${agent.name}</h4>
+                  <span class="text-[10px] font-mono text-slate-400 uppercase">\${agent.role.replace('_', ' ')}</span>
+                </div>
+              </div>
+              <span class="text-[10px] font-mono px-2 py-0.5 rounded-full \${getStatusBadgeClass(agent.status)}">
+                \${agent.status.toUpperCase()}
+              </span>
+            </div>
+
+            <div class="mt-4 space-y-2">
+              <p class="text-xs text-slate-300 truncate">\${agent.currentAction}</p>
+              <div class="w-full bg-slate-950 rounded-full h-1.5 overflow-hidden">
+                <div class="bg-indigo-500 h-1.5 transition-all duration-500" style="width: \${agent.progress}%"></div>
+              </div>
+            </div>
+          </div>
+        \`;
+      }).join('');
+
+      // 4. Update Logs
+      if (state.logs && state.logs.length > 0) {
+        terminal.innerHTML = state.logs.map(log => {
+          let color = 'text-slate-300';
+          if (log.level === 'success') color = 'text-emerald-400';
+          if (log.level === 'warn') color = 'text-amber-400';
+          if (log.level === 'error') color = 'text-rose-400';
+          return \`<div class="\${color}"><span class="text-slate-500">[\${log.timestamp}]</span> <span class="font-bold text-indigo-400">[<\${log.agent.toUpperCase()}>]</span> \${escapeHtml(log.message)}</div>\`;
+        }).join('');
+        terminal.scrollTop = terminal.scrollHeight;
+      }
+    }
+
+    function getStatusBadgeClass(status) {
+      if (status === 'completed') return 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20';
+      if (status === 'coding' || status === 'planning' || status === 'testing' || status === 'merging') return 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 animate-pulse';
+      return 'bg-slate-800 text-slate-400 border border-slate-700';
+    }
+
+    function clearLogs() {
+      terminal.innerHTML = '';
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    connectWS();
+  </script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.env
+.env*.local
+.agency/projects/
+output/
+*.log
+.DS_Store
